@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProfessionalButton } from "@/components/ui/professional-button";
+import { ImageCaptcha } from "@/components/ui/ImageCaptcha";
 import { Eye, EyeOff, Shield, User, Lock } from "lucide-react";
 
 interface LoginFormProps {
@@ -12,22 +13,17 @@ interface LoginFormProps {
 export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [captcha, setCaptcha] = useState('');
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Generate simple captcha
-  const [captchaQuestion] = useState(() => {
-    const num1 = Math.floor(Math.random() * 10) + 1;
-    const num2 = Math.floor(Math.random() * 10) + 1;
-    return { question: `${num1} + ${num2}`, answer: (num1 + num2).toString() };
-  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (captcha !== captchaQuestion.answer) {
+    if (captchaInput.toUpperCase() !== captchaAnswer.toUpperCase()) {
       alert('Incorrect captcha. Please try again.');
+      setCaptchaInput('');
       return;
     }
 
@@ -35,7 +31,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
     
     // Simulate API call
     setTimeout(() => {
-      onLogin({ username, password, captcha });
+      onLogin({ username, password, captcha: captchaInput });
       setIsLoading(false);
     }, 1000);
   };
@@ -103,17 +99,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
 
               <div className="space-y-2">
                 <Label htmlFor="captcha" className="text-sm font-medium text-foreground">
-                  Security Check: What is {captchaQuestion.question}?
+                  Security Verification
                 </Label>
+                <ImageCaptcha onCaptchaChange={setCaptchaAnswer} />
                 <Input
                   id="captcha"
                   type="text"
-                  value={captcha}
-                  onChange={(e) => setCaptcha(e.target.value)}
+                  value={captchaInput}
+                  onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
                   className="h-12 border-border focus:ring-2 focus:ring-primary"
-                  placeholder="Enter the answer"
+                  placeholder="Enter the code shown above"
+                  maxLength={5}
                   required
                 />
+                <p className="text-xs text-muted-foreground">
+                  Enter the 5-character code from the image above
+                </p>
               </div>
 
               <ProfessionalButton 
