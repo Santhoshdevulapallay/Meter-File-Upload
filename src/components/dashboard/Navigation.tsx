@@ -26,7 +26,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange, 
               <Shield className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-foreground">Grid-India Portal</h1>
+              <h1 className="text-xl font-bold text-foreground">Meter Data Processing</h1>
               <p className="text-xs text-muted-foreground hidden sm:block">Meter Data Monitoring System</p>
             </div>
           </div>

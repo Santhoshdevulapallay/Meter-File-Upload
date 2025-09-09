@@ -49,7 +49,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
               <Shield className="w-8 h-8 text-white" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold text-foreground">Grid-India Portal</CardTitle>
+              <CardTitle className="text-2xl font-bold text-foreground">Meter Data Processing</CardTitle>
               <CardDescription className="text-muted-foreground mt-2">
                 Meter Data Upload Monitoring System
               </CardDescription>
