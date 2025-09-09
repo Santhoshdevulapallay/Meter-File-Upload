@@ -267,11 +267,11 @@ export const FileUpload: React.FC = () => {
                         id="file-upload"
                         accept=".npc,.csv,.xml,.pdf"
                       />
-                      <Label htmlFor="file-upload" className="cursor-pointer">
-                        <ProfessionalButton type="button" variant="outline" className="mt-4">
+                      <label htmlFor="file-upload" className="cursor-pointer">
+                        <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-300 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 shadow-button border border-border bg-background hover:bg-accent hover:text-accent-foreground h-12 px-6 py-3 mt-4">
                           Browse Files
-                        </ProfessionalButton>
-                      </Label>
+                        </div>
+                      </label>
                     </div>
                   )}
                 </div>
