@@ -8,6 +8,7 @@ import { LoginForm } from "./components/auth/LoginForm";
 import { Dashboard } from "./pages/Dashboard";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import FileStatus from "./pages/FileStatus";
 
 import {
   login,
@@ -43,6 +44,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={!isAuthenticated ? <Index /> : <Navigate to="/dashboard" replace />} />
               <Route path="/login" element={!isAuthenticated ? <LoginForm onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
+              <Route path="/file-status" element={<FileStatus />} />
               <Route path="/dashboard/*" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to="/login" replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
