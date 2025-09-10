@@ -1,19 +1,20 @@
 import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Shield, Upload, Users, FileText, Settings, LogOut, Menu } from 'lucide-react';
 import { ProfessionalButton } from "@/components/ui/professional-button";
 
 interface NavigationProps {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
   onLogout: () => void;
 }
 
-export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange, onLogout }) => {
+export const Navigation: React.FC<NavigationProps> = ({ onLogout }) => {
+  const location = useLocation();
+  
   const navItems = [
-    { id: 'file-status', label: 'File Status', icon: FileText },
-    { id: 'upload-file', label: 'Upload File', icon: Upload },
-    { id: 'add-user', label: 'Add User/Station', icon: Users },
-    { id: 'change-password', label: 'Change Password', icon: Settings },
+    { id: 'status', path: '/dashboard/status', label: 'File Status', icon: FileText },
+    { id: 'upload', path: '/dashboard/upload', label: 'Upload File', icon: Upload },
+    { id: 'users', path: '/dashboard/users', label: 'Add User/Station', icon: Users },
+    { id: 'settings', path: '/dashboard/settings', label: 'Change Password', icon: Settings },
   ];
 
   return (
@@ -35,17 +36,18 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange, 
           <div className="hidden md:flex items-center space-x-1">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = location.pathname === item.path;
               return (
-                <ProfessionalButton
-                  key={item.id}
-                  variant={activeTab === item.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => onTabChange(item.id)}
-                  className="flex items-center gap-2 px-4 py-2"
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="text-sm">{item.label}</span>
-                </ProfessionalButton>
+                <Link key={item.id} to={item.path}>
+                  <ProfessionalButton
+                    variant={isActive ? "default" : "ghost"}
+                    size="sm"
+                    className="flex items-center gap-2 px-4 py-2"
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-sm">{item.label}</span>
+                  </ProfessionalButton>
+                </Link>
               );
             })}
           </div>
@@ -80,17 +82,18 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange, 
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = location.pathname === item.path;
               return (
-                <ProfessionalButton
-                  key={item.id}
-                  variant={activeTab === item.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => onTabChange(item.id)}
-                  className="flex items-center gap-2 justify-start"
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="text-xs">{item.label}</span>
-                </ProfessionalButton>
+                <Link key={item.id} to={item.path}>
+                  <ProfessionalButton
+                    variant={isActive ? "default" : "ghost"}
+                    size="sm"
+                    className="flex items-center gap-2 justify-start w-full"
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-xs">{item.label}</span>
+                  </ProfessionalButton>
+                </Link>
               );
             })}
           </div>

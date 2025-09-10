@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Navigation } from '@/components/dashboard/Navigation';
 import { FileUpload } from '@/components/dashboard/FileUpload';
 import { UserRegistration } from '@/components/dashboard/UserRegistration';
@@ -13,7 +14,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
-  const [activeTab, setActiveTab] = useState('upload-file');
+  const location = useLocation();
 
   const fileStatusData = [
     {
@@ -65,101 +66,88 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
     );
   };
 
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case 'file-status':
-        return (
-          <div className="max-w-6xl mx-auto p-6">
-            <Card className="shadow-elevated border-0 bg-gradient-card">
-              <CardHeader className="pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shadow-button">
-                    <FileText className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-2xl font-bold text-foreground">File Status</CardTitle>
-                    <CardDescription className="text-muted-foreground">
-                      Monitor the status of uploaded files and processing results
-                    </CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {fileStatusData.map((file) => (
-                    <div key={file.id} className="flex items-center justify-between p-4 bg-background rounded-lg border border-border hover:shadow-card transition-all duration-200">
-                      <div className="flex items-center gap-4">
-                        {getStatusIcon(file.status)}
-                        <div>
-                          <h4 className="font-medium text-foreground">{file.fileName}</h4>
-                          <p className="text-sm text-muted-foreground">{file.station} • {file.fileType}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="text-right">
-                          <p className="text-sm text-muted-foreground">Uploaded on {file.uploadDate}</p>
-                          {getStatusBadge(file.status)}
-                        </div>
-                        <ProfessionalButton variant="outline" size="sm">
-                          <Eye className="w-4 h-4" />
-                          View
-                        </ProfessionalButton>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+  const FileStatusPage = () => (
+    <div className="max-w-6xl mx-auto p-6">
+      <Card className="shadow-elevated border-0 bg-gradient-card">
+        <CardHeader className="pb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shadow-button">
+              <FileText className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold text-foreground">File Status</CardTitle>
+              <CardDescription className="text-muted-foreground">
+                Monitor the status of uploaded files and processing results
+              </CardDescription>
+            </div>
           </div>
-        );
-      
-      case 'upload-file':
-        return <FileUpload />;
-      
-      case 'add-user':
-        return <UserRegistration />;
-      
-      case 'change-password':
-        return (
-          <div className="max-w-2xl mx-auto p-6">
-            <Card className="shadow-elevated border-0 bg-gradient-card">
-              <CardHeader className="pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shadow-button">
-                    <Settings className="w-6 h-6 text-white" />
-                  </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {fileStatusData.map((file) => (
+              <div key={file.id} className="flex items-center justify-between p-4 bg-background rounded-lg border border-border hover:shadow-card transition-all duration-200">
+                <div className="flex items-center gap-4">
+                  {getStatusIcon(file.status)}
                   <div>
-                    <CardTitle className="text-2xl font-bold text-foreground">Change Password</CardTitle>
-                    <CardDescription className="text-muted-foreground">
-                      Update your account password for security
-                    </CardDescription>
+                    <h4 className="font-medium text-foreground">{file.fileName}</h4>
+                    <p className="text-sm text-muted-foreground">{file.station} • {file.fileType}</p>
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-center text-muted-foreground py-8">
-                  Password change functionality will be implemented based on authentication system requirements.
-                </p>
-              </CardContent>
-            </Card>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground">Uploaded on {file.uploadDate}</p>
+                    {getStatusBadge(file.status)}
+                  </div>
+                  <ProfessionalButton variant="outline" size="sm">
+                    <Eye className="w-4 h-4" />
+                    View
+                  </ProfessionalButton>
+                </div>
+              </div>
+            ))}
           </div>
-        );
-      
-      default:
-        return <FileUpload />;
-    }
-  };
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const ChangePasswordPage = () => (
+    <div className="max-w-2xl mx-auto p-6">
+      <Card className="shadow-elevated border-0 bg-gradient-card">
+        <CardHeader className="pb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shadow-button">
+              <Settings className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold text-foreground">Change Password</CardTitle>
+              <CardDescription className="text-muted-foreground">
+                Update your account password for security
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <p className="text-center text-muted-foreground py-8">
+            Password change functionality will be implemented based on authentication system requirements.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-background flex flex-col">
-      <Navigation 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-        onLogout={onLogout} 
-      />
+      <Navigation onLogout={onLogout} />
       
       <main className="flex-1 animate-fade-in">
-        {renderTabContent()}
+        <Routes>
+          <Route path="/" element={<Navigate to="/dashboard/upload" replace />} />
+          <Route path="/upload" element={<FileUpload />} />
+          <Route path="/status" element={<FileStatusPage />} />
+          <Route path="/users" element={<UserRegistration />} />
+          <Route path="/settings" element={<ChangePasswordPage />} />
+        </Routes>
       </main>
       
       <Footer />

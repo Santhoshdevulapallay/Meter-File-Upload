@@ -3,9 +3,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LoginForm } from "./components/auth/LoginForm";
 import { Dashboard } from "./pages/Dashboard";
+import Index from "./pages/Index";
+import NotFound from "./pages/NotFound";
 
 import {
   login,
@@ -38,11 +40,12 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <div className="min-h-screen">
-            {!isAuthenticated ? (
-              <LoginForm onLogin={handleLogin} />
-            ) : (
-              <Dashboard onLogout={handleLogout} />
-            )}
+            <Routes>
+              <Route path="/" element={!isAuthenticated ? <Index /> : <Navigate to="/dashboard" replace />} />
+              <Route path="/login" element={!isAuthenticated ? <LoginForm onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard/*" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to="/login" replace />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
           </div>
         </BrowserRouter>
       </TooltipProvider>
