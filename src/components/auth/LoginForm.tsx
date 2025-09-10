@@ -1,5 +1,7 @@
+
 import React, { useState  } from 'react';
 import { useNavigate } from "react-router-dom";
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -141,6 +143,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
                 )}
               </ProfessionalButton>
             </form>
+
+            <div className="text-center pt-4">
+              <Link 
+                to="/file-status" 
+                className="text-sm text-primary hover:underline font-medium"
+              >
+                Click here to View Ownerwise File Upload Status
+              </Link>
+            </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
               <button className="text-sm text-primary hover:underline">
