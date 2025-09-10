@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState  } from 'react';
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProfessionalButton } from "@/components/ui/professional-button";
 import { ImageCaptcha } from "@/components/ui/ImageCaptcha";
 import { Eye, EyeOff, Shield, User, Lock } from "lucide-react";
+import {login} from '../../services/httpservice'
 
 interface LoginFormProps {
   onLogin: (credentials: { username: string; password: string; captcha: string }) => void;
@@ -18,6 +20,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const navigate = useNavigate();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -27,13 +31,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
       return;
     }
 
-    setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
+     setTimeout(() => {
       onLogin({ username, password, captcha: captchaInput });
       setIsLoading(false);
     }, 1000);
+
+    // // setIsLoading(true);
+    // const response = await login(username, password)
+    // localStorage.setItem("authToken", response.data.access);
+    // navigate("/about")
+    
   };
 
   return (

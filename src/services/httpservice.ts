@@ -1,7 +1,7 @@
 
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:5000/api/"; 
+const API_BASE_URL = "http://127.0.0.1:8000/api/"; 
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -10,7 +10,6 @@ const api = axios.create({
   },
 });
 
-
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("authToken");
   if (token) {
@@ -18,31 +17,6 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
-
-
-
-interface LoginResponse {
-  token: string;
-  user: { id: string; username: string };
-}
-
-export const login = async (username: string, password: string, captcha: string): Promise<LoginResponse> => {
-  const response = await api.post<LoginResponse>("/login", {
-    username,
-    password,
-    captcha,
-  });
-
-  
-  localStorage.setItem("authToken", response.data.token);
-  return response.data;
-};
-
-export const logout = () => {
-  localStorage.removeItem("authToken");
-};
-
-
 
 
 interface AddUserResponse {
@@ -54,6 +28,32 @@ interface AddStationResponse {
   message: string;
   stationId?: string;
 }
+
+interface LoginResponse {
+  token: string;
+  user: { id: string; username: string };
+}
+
+
+interface UploadResponse {
+  message: string;
+  fileUrl?: string;
+}
+
+
+export const login = async (username: string, password: string) => {
+  const response = await api.post<any>("auth/login/", {
+    username,
+    password
+  });
+ 
+  return response;
+};
+
+export const logout = () => {
+  localStorage.removeItem("authToken");
+};
+
 
 export const addUser = async (
   username: string,
@@ -86,11 +86,6 @@ export const addStation = async (
 };
 
 
-
-interface UploadResponse {
-  message: string;
-  fileUrl?: string;
-}
 
 export const uploadFile = async (
   station: string,
