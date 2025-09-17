@@ -46,9 +46,22 @@ export const login = async (username: string, password: string) => {
     username,
     password
   });
+  const { access, refresh} = response.data;
+
+  // Store tokens immediately
+  localStorage.setItem("authToken", access);
+  localStorage.setItem("refreshToken", refresh);
+  
  
-  return response;
+  
+  
+
+
+  return { access, refresh };
+ 
+  //return response;
 };
+
 
 export const logout = () => {
   localStorage.removeItem("authToken");
@@ -62,7 +75,7 @@ export const addUser = async (
   station: string,
   stationCode: string
 ): Promise<AddUserResponse> => {
-  const response = await api.post<AddUserResponse>("/users", {
+  const response = await api.post<AddUserResponse>("meterdata/register/", {
     username,
     organization,
     password,
@@ -88,20 +101,38 @@ export const addStation = async (
 
 
 export const uploadFile = async (
-  station: string,
+  //station: string,
+  stationCode: string,
   fileType: string,
   dateRange: string,
   file: File
 ): Promise<UploadResponse> => {
   const formData = new FormData();
-  formData.append("station", station);
+  // formData.append("station", station);
+  formData.append("station_code", stationCode);
   formData.append("fileType", fileType);
   formData.append("dateRange", dateRange);
   formData.append("file", file);
 
-  const response = await api.post<UploadResponse>("/upload", formData, {
+  const response = await api.post<UploadResponse>("meterdata/upload/", formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 
   return response.data;
 };
+
+
+export const getMyStation = async () => {
+  const response = await api.get("meterdata/my-station/");
+  return response.data;
+};
+
+export const getCurrentUser = async () => {
+  const response = await api.get("auth/me/");
+  console.log("getCurrentUser response:", response.data);
+  return response.data;
+};
+
+
+
+

@@ -8,10 +8,13 @@ import { Label } from "@/components/ui/label";
 import { ProfessionalButton } from "@/components/ui/professional-button";
 import { ImageCaptcha } from "@/components/ui/ImageCaptcha";
 import { Eye, EyeOff, Shield, User, Lock } from "lucide-react";
-import {login} from '../../services/httpservice'
+import {login ,getMyStation} from '../../services/httpservice'
+import axios from 'axios';
+
 
 interface LoginFormProps {
-  onLogin: (credentials: { username: string; password: string; captcha: string }) => void;
+  // onLogin: (credentials: { username: string; password: string; captcha: string }) => void;
+  onLogin: (accessToken: string, refreshToken: string) => void;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
@@ -24,26 +27,43 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
 
   const navigate = useNavigate();
 
+
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (captchaInput.toUpperCase() !== captchaAnswer.toUpperCase()) {
-      alert('Incorrect captcha. Please try again.');
-      setCaptchaInput('');
-      return;
+  e.preventDefault();
+
+  if (captchaInput !== captchaAnswer.toUpperCase()) {
+    alert('Incorrect captcha. Please try again.');
+    setCaptchaInput('');
+    return;
+  }
+   try {
+    setIsLoading(true);
+    const { access, refresh } = await login(username, password);
+    // onLogin(access,refresh )
+   
+
+    console.log("Login successful ✅");
+    const stationData = await getMyStation();
+    console.log("Station data:", stationData)
+    console.log("Access Token:", access);
+    console.log("Refresh Token:", refresh);
+   
+  
+  } catch (error: any) {
+    if (error.response?.status === 401) {
+      alert("Invalid username or password.");
+    } else {
+      alert("Something went wrong. Try again.");
     }
+  } finally {
+    setIsLoading(false);
+  }
+ 
 
-     setTimeout(() => {
-      onLogin({ username, password, captcha: captchaInput });
-      setIsLoading(false);
-    }, 1000);
+};
 
-    // // setIsLoading(true);
-    // const response = await login(username, password)
-    // localStorage.setItem("authToken", response.data.access);
-    // navigate("/about")
-    
-  };
+ 
+
 
   return (
     <div className="min-h-screen bg-gradient-background flex items-center justify-center p-4">
@@ -110,7 +130,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin }) => {
                 <Label htmlFor="captcha" className="text-sm font-medium text-foreground">
                   Security Verification
                 </Label>
-                <ImageCaptcha onCaptchaChange={setCaptchaAnswer} />
+            
+                 <ImageCaptcha onCaptchaChange={setCaptchaAnswer} />
                 <Input
                   id="captcha"
                   type="text"

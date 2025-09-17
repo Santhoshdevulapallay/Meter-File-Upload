@@ -1,14 +1,46 @@
-import React from 'react';
+
 import { Link, useLocation } from 'react-router-dom';
 import { Shield, Upload, Users, FileText, Settings, LogOut, Menu } from 'lucide-react';
 import { ProfessionalButton } from "@/components/ui/professional-button";
+import { getCurrentUser } from "@/services/httpservice";
+import React, { useEffect, useState } from "react";
 
 interface NavigationProps {
   onLogout: () => void;
+   userRole: 'admin' | 'basic_user'; // Add this pro
 }
 
-export const Navigation: React.FC<NavigationProps> = ({ onLogout }) => {
+export const Navigation: React.FC<NavigationProps> = ({ onLogout,userRole }) => {
   const location = useLocation();
+  const [username, setUsername] = useState<string>("");
+  const [isStaff, setIsStaff] = useState<boolean | null>(null); // null while loading
+  //const [userRole, setUserRole] = useState<string>("");
+  //  useEffect(() => {
+  //   const fetchUser = async () => {
+  //     try {
+  //       const user = await getCurrentUser();
+  //       setUsername(user.username);
+  //     } catch (err) {
+  //       console.error("Failed to fetch user:", err);
+  //     }
+  //   };
+
+  //   fetchUser();
+  // }, []);
+ useEffect(() => {
+  const fetchUser = async () => {
+    try {
+      const user = await getCurrentUser();
+      setUsername(user.username);
+      //setUserRole(user.role); // <-- important
+    } catch (err) {
+      console.error("Failed to fetch user:", err);
+    }
+  };
+
+  fetchUser();
+}, []);
+
   
   const navItems = [
     { id: 'status', path: '/dashboard/status', label: 'File Status', icon: FileText },
@@ -16,6 +48,12 @@ export const Navigation: React.FC<NavigationProps> = ({ onLogout }) => {
     { id: 'users', path: '/dashboard/users', label: 'Add User/Station', icon: Users },
     { id: 'settings', path: '/dashboard/settings', label: 'Change Password', icon: Settings },
   ];
+  const visibleNavItems = userRole === 'basic_user' 
+  ? navItems.filter(item => item.id === 'upload') // only Upload
+  // : navItems; // admin sees all
+   : navItems.filter(item => item.id !== 'upload') 
+
+
 
   return (
     <nav className="bg-white shadow-card border-b border-border">
@@ -34,7 +72,7 @@ export const Navigation: React.FC<NavigationProps> = ({ onLogout }) => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
-            {navItems.map((item) => {
+            {/* {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
               return (
@@ -49,13 +87,30 @@ export const Navigation: React.FC<NavigationProps> = ({ onLogout }) => {
                   </ProfessionalButton>
                 </Link>
               );
-            })}
+            })}  */}
+            {visibleNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link key={item.id} to={item.path}>
+                    <ProfessionalButton
+                      variant={isActive ? "default" : "ghost"}
+                      size="sm"
+                      className="flex items-center gap-2 px-4 py-2"
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="text-sm">{item.label}</span>
+                    </ProfessionalButton>
+                  </Link>
+                );
+              })}
+
           </div>
 
           {/* User Actions */}
           <div className="flex items-center space-x-3">
             <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium text-foreground">Admin User</p>
+              <p className="text-sm font-medium text-foreground"> {username || "Loading..."}</p>
               <p className="text-xs text-muted-foreground">Grid Operations</p>
             </div>
             <ProfessionalButton

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProfessionalButton } from "@/components/ui/professional-button";
 import { UserPlus, CheckCircle, AlertCircle, Building, User, Lock, MapPin } from 'lucide-react';
+import { addUser } from "@/services/httpservice";
 
 interface UserData {
   username: string;
@@ -96,35 +97,39 @@ export const UserRegistration: React.FC = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) {
-      setStatus('error');
-      return;
-    }
+  e.preventDefault();
+  if (!validateForm()) {
+    setStatus("error");
+    return;
+  }
 
-    setIsLoading(true);
-    setStatus('idle');
+  setIsLoading(true);
+  setStatus("idle");
 
-    // Simulate API call
-    setTimeout(() => {
-      setStatus('success');
-      setIsLoading(false);
-      
-      // Reset form after success
-      setTimeout(() => {
-        setUserData({
-          username: '',
-          password: '',
-          confirmPassword: '',
-          stationName: '',
-          stationCode: '',
-          owner: '',
-        });
-        setStatus('idle');
-      }, 3000);
-    }, 1500);
-  };
+  try {
+    await addUser(
+      userData.username,
+      userData.owner,
+      userData.password,
+      userData.stationName,
+      userData.stationCode
+    );
+    setStatus("success");
+    setUserData({
+      username: "",
+      password: "",
+      confirmPassword: "",
+      stationName: "",
+      stationCode: "",
+      owner: "",
+    });
+  } catch (err) {
+    console.error(err);
+    setStatus("error");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="max-w-4xl mx-auto p-6">
@@ -185,34 +190,34 @@ export const UserRegistration: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="owner" className="text-sm font-medium text-foreground">
-                      Owner Organization *
-                    </Label>
-                    <div className="relative">
-                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                      <Select 
-                        value={userData.owner} 
-                        onValueChange={(value) => {
-                          setUserData(prev => ({ ...prev, owner: value }));
-                          setErrors(prev => ({ ...prev, owner: undefined }));
-                        }}
-                      >
-                        <SelectTrigger className={`pl-10 h-12 ${errors.owner ? 'border-destructive' : 'border-border'} focus:ring-2 focus:ring-primary`}>
-                          <SelectValue placeholder="Select owner organization" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {owners.map((owner) => (
-                            <SelectItem key={owner} value={owner}>
-                              {owner}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    {errors.owner && (
-                      <p className="text-sm text-destructive">{errors.owner}</p>
-                    )}
+                  <Label
+                    htmlFor="owner"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Owner Organization *
+                  </Label>
+                  <div className="relative">
+                    <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" /> 
+                    
+                    <input
+                      id="owner"
+                      type="text"
+                      value={userData.owner}
+                      onChange={(e) => {
+                        setUserData((prev) => ({ ...prev, owner: e.target.value }));
+                        setErrors((prev) => ({ ...prev, owner: undefined }));
+                      }}
+                      placeholder="Enter owner organization"
+                      className={`pl-10 h-12 w-full rounded-md border ${
+                        errors.owner ? "border-destructive" : "border-border"
+                      } focus:outline-none focus:ring-2 focus:ring-primary`}
+                    />
                   </div>
+                  {errors.owner && (
+                    <p className="text-sm text-destructive">{errors.owner}</p>
+                  )}
+                </div>
+
                 </div>
 
                 {/* Password Fields */}
@@ -266,50 +271,64 @@ export const UserRegistration: React.FC = () => {
 
                 {/* Station Information */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="stationName" className="text-sm font-medium text-foreground">
-                      Station Name *
-                    </Label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                      <Select 
-                        value={userData.stationName} 
-                        onValueChange={handleStationChange}
-                      >
-                        <SelectTrigger className={`pl-10 h-12 ${errors.stationName ? 'border-destructive' : 'border-border'} focus:ring-2 focus:ring-primary`}>
-                          <SelectValue placeholder="Select station" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {stations.map((station) => (
-                            <SelectItem key={station.name} value={station.name}>
-                              {station.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    {errors.stationName && (
-                      <p className="text-sm text-destructive">{errors.stationName}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="stationCode" className="text-sm font-medium text-foreground">
-                      Station Code *
-                    </Label>
-                    <Input
-                      id="stationCode"
-                      type="text"
-                      value={userData.stationCode}
-                      readOnly
-                      className="h-12 bg-muted border-border cursor-not-allowed"
-                      placeholder="Auto-filled based on station"
-                    />
-                    {errors.stationCode && (
-                      <p className="text-sm text-destructive">{errors.stationCode}</p>
-                    )}
-                  </div>
+              {/* Station Name */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="stationName"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Station Name *
+                </Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
+                  <input
+                    id="stationName"
+                    type="text"
+                    value={userData.stationName}
+                    onChange={(e) => {
+                      setUserData((prev) => ({ ...prev, stationName: e.target.value }));
+                      setErrors((prev) => ({ ...prev, stationName: undefined }));
+                    }}
+                    placeholder="Enter station name"
+                    className={`pl-10 h-12 w-full rounded-md border ${
+                      errors.stationName ? "border-destructive" : "border-border"
+                    } focus:outline-none focus:ring-2 focus:ring-primary`}
+                  />
                 </div>
+                {errors.stationName && (
+                  <p className="text-sm text-destructive">{errors.stationName}</p>
+                )}
+              </div>
+
+              {/* Station Code */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="stationCode"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Station Code *
+                </Label>
+                
+                <input
+                  id="stationCode"
+                  type="text"
+                  value={userData.stationCode}
+                  onChange={(e) => {
+                    setUserData((prev) => ({ ...prev, stationCode: e.target.value }));
+                    setErrors((prev) => ({ ...prev, stationCode: undefined }));
+                  }}
+                  placeholder="Enter station code"
+                  className={`h-12 w-full rounded-md border ${
+                    errors.stationCode ? "border-destructive" : "border-border"
+                  } focus:outline-none focus:ring-2 focus:ring-primary`}
+                />
+                {errors.stationCode && (
+                  <p className="text-sm text-destructive">{errors.stationCode}</p>
+                )}
+              </div>
+             
+            </div>
+
 
                 {/* Error Status */}
                 {status === 'error' && Object.keys(errors).length > 0 && (
